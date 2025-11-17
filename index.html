@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stylish Wishlist App</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<h1>🌟 My Wishlist 🌟</h1>
+
+<div class="input-container">
+    <input type="text" id="todoinput" placeholder="Add your wish">
+    <button id="addBtn">Add Wish</button>
+</div>
+
+<div class="input-container">
+    <input type="text" id="searchInput" placeholder="Search wishes">
+</div>
+
+<div id="todocontainer"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const todoInput = document.getElementById("todoinput");
+    const addBtn = document.getElementById("addBtn");
+    const searchInput = document.getElementById("searchInput");
+    const todoContainer = document.getElementById("todocontainer");
+
+    let wishes = JSON.parse(localStorage.getItem("wishlist")) || [];
+
+    function renderWishes(list) {
+        todoContainer.innerHTML = '';
+        if(list.length === 0) {
+            todoContainer.innerHTML = '<p class="empty-msg">No wishes found 😢</p>';
+            return;
+        }
+        list.forEach((wish, index) => {
+            const div = document.createElement('div');
+            div.classList.add('wish');
+            div.innerHTML = `
+                <span>${wish}</span>
+                <button class="delete-btn" data-index="${index}">Delete</button>
+            `;
+            todoContainer.appendChild(div);
+        });
+    }
+
+    renderWishes(wishes);
+
+    addBtn.addEventListener('click', () => {
+        const wish = todoInput.value.trim();
+        if(wish !== '') {
+            wishes.push(wish);
+            localStorage.setItem('wishlist', JSON.stringify(wishes));
+            renderWishes(wishes);
+            todoInput.value = '';
+        } else {
+            alert('Please enter a wish!');
+        }
+    });
+
+    todoContainer.addEventListener('click', (e) => {
+        if(e.target.classList.contains('delete-btn')) {
+            const index = e.target.getAttribute('data-index');
+            wishes.splice(index, 1);
+            localStorage.setItem('wishlist', JSON.stringify(wishes));
+            renderWishes(wishes);
+        }
+    });
+
+    searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase();
+        const filtered = wishes.filter(wish => wish.toLowerCase().includes(query));
+        renderWishes(filtered);
+    });
+});
+</script>
+
+</body>
+</html>
+
+
+
